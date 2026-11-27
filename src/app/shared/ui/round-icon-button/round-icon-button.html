@@ -6,7 +6,7 @@
   class="box-border flex min-h-10 shrink-0 gap
          items-center justify-center
          rounded-full
-         px-5 py-2
+         px-3 py-2
          border-[0.8px] border-[#F3DDB8]/[0.45]
          bg-gradient-to-b from-[#D49A5C] to-[#B97E43]
          shadow-[0px_2px_6px_rgba(62,34,14,0.28)]
@@ -28,12 +28,12 @@
 >
   <img
     [src]="iconSrc()"
-    [alt]="ariaLabel()"
-    class="h-5 w-5 object-contain"
+    [alt]="text() ? '' : ariaLabel()"
+    class="block h-5 w-5 min-w-5 shrink-0 object-contain"
   />
 
   @if (text()) {
-    <span class="whitespace-nowrap text-sm font-medium text-white">
+    <span class="hidden whitespace-nowrap text-sm font-medium text-white min-[1100px]:inline">
       {{ text() }}
     </span>
   }

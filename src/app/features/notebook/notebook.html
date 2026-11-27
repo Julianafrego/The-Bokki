@@ -11,7 +11,7 @@
     />
 
     <div class="absolute left-1/2 -translate-x-1/2">
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-1">
         <app-round-icon-button
           iconSrc="assets/white-arrow-back-icon.svg"
           ariaLabel="Página anterior"
@@ -30,7 +30,7 @@
       </div>
 
       @if (isLastPage()) {
-        <div class="absolute left-full top-0 ml-3">
+        <div class="absolute left-full top-0 min-[450px]:ml-2 ">
           <app-round-icon-button
             iconSrc="assets/white-add-icon.svg"
             ariaLabel="Criar nova página"
@@ -40,6 +40,10 @@
         </div>
       }
     </div>
+    <app-round-icon-button
+      iconSrc="assets/white-menu-icon.svg"
+      ariaLabel="Visualizar páginas"
+    />
   </div>
 
     <app-notebook-cover class="block w-full">
