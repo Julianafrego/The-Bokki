@@ -32,7 +32,33 @@ export class Notebook {
   notebookcolor = '#AD7947';
 
   readonly currentPagePosition = signal(1);
-  readonly isSpreadMode = signal(window.innerWidth >= 1000);
+  readonly isWideScreen = signal(window.innerWidth >= 1000);
+  readonly forceSinglePage = signal(false);
+
+  readonly isSpreadMode = computed(() =>
+    this.isWideScreen() && !this.forceSinglePage()
+  )
+
+  ngOnInit(): void {
+    const rawId = this.route.snapshot.paramMap.get('id');
+    const id = Number(rawId);
+
+    if (
+      rawId == null ||
+      !Number.isSafeInteger(id) ||
+      id <= 0
+    ) {
+      void this.router.navigateByUrl('/');
+      return;
+    }
+    this.notebookId.set(id);
+
+    void this.loadNotebookContent(id);
+  }
+  
+  togglePageLayout(): void {
+    this.forceSinglePage.update(value => !value);
+  }
 
   readonly visiblePages = computed(() => {
     const pages = this.pages();
@@ -65,23 +91,6 @@ export class Notebook {
       page => page.position === lastPosition
     );
   });
-
-  ngOnInit(): void {
-    const rawId = this.route.snapshot.paramMap.get('id');
-    const id = Number(rawId);
-
-    if (
-      rawId == null ||
-      !Number.isSafeInteger(id) ||
-      id <= 0
-    ) {
-      void this.router.navigateByUrl('/');
-      return;
-    }
-    this.notebookId.set(id);
-
-    void this.loadNotebookContent(id);
-  }
 
   private async loadNotebookContent(notebookId: number): Promise<void> {
     try {
@@ -187,7 +196,7 @@ export class Notebook {
 
   @HostListener('window:resize')
   onWindowResize(): void {
-    this.isSpreadMode.set(window.innerWidth >= 1000);
+    this.isWideScreen.set(window.innerWidth >= 1000);
   }
 
   @HostListener('document:keydown', ['$event'])

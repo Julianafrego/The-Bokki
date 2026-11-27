@@ -40,18 +40,33 @@
         </div>
       }
     </div>
-    <app-round-icon-button
-      iconSrc="assets/white-menu-icon.svg"
-      ariaLabel="Visualizar páginas"
-    />
+    <div class="flex items-center gap-2">
+      <!-- Alternar visualização -->
+      @if (isWideScreen()) {
+        <app-round-icon-button
+          [iconSrc]="isSpreadMode()
+            ? 'assets/white-single-page-icon.svg'
+            : 'assets/white-two-pages-icon.svg'"
+          [ariaLabel]="isSpreadMode()
+            ? 'Ativar visualização de página única'
+            : 'Ativar visualização de duas páginas'"
+          (clicked)="togglePageLayout()"
+        />
+      }
+
+      <!-- Menu de páginas -->
+      <app-round-icon-button
+        iconSrc="assets/white-menu-icon.svg"
+        ariaLabel="Visualizar páginas"
+      />
+    </div>
   </div>
 
     <app-notebook-cover class="block w-full">
       <div
-      class="relative mx-auto grid w-full min-w-0
-            grid-cols-1 gap-2
-            min-[1000px]:grid-cols-2
-            min-[1000px]:gap-0"
+      class="relative mx-auto grid w-full min-w-0 gap-0"
+      [class.grid-cols-1]="!isSpreadMode()"
+      [class.grid-cols-2]="isSpreadMode()"
       >
 
       @for (page of visiblePages(); track page.id) {
@@ -63,13 +78,14 @@
           (textBoxesChange)="updateTextBoxes(page.id, $event)"
         />
       }
-      <div
-        class="pointer-events-none absolute
+      @if (isSpreadMode()) {
+        <div
+          class="pointer-events-none absolute
                 left-1/2 top-0 bottom-0 z-10
-                hidden min-[1000px]:block
                 w-px -translate-x-1/2
                 bg-[#CFB994]"
-      ></div>
+        ></div>
+      }
       </div>
 
     </app-notebook-cover>
