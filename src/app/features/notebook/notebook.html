@@ -2,40 +2,45 @@
   overflow-hidden [px-4 py-3 md:px-8 
    bg-[linear-gradient(180deg,var(--color-oak-100)_0%,var(--color-oak-200)_100%)]">
 
-<div class="relative flex mx-auto w-full items-center justify-between pb-2">
+  <div class="relative mx-auto flex w-full items-center justify-between pb-2">
 
-  <app-round-icon-button
-    iconSrc="assets/white-shelf-icon.svg"
-    ariaLabel="Voltar à estante"
-    (clicked)="backPage()"
-  />
-
-  <div class="absolute flex left-1/2 -translate-x-1/2 items-center justify-center gap-3">
     <app-round-icon-button
-      iconSrc="assets/white-arrow-back-icon.svg"
-      ariaLabel="Página anterior"
-      [disabled]="currentPagePosition() === 1 "
-      (clicked)="previousPage()"
+      iconSrc="assets/white-shelf-icon.svg"
+      ariaLabel="Voltar à estante"
+      (clicked)="backPage()"
     />
 
-    <!-- Pesquisa -->
-    <app-search-bar/>
+    <div class="absolute left-1/2 -translate-x-1/2">
+      <div class="flex items-center gap-3">
+        <app-round-icon-button
+          iconSrc="assets/white-arrow-back-icon.svg"
+          ariaLabel="Página anterior"
+          [disabled]="currentPagePosition() === 1"
+          (clicked)="previousPage()"
+        />
 
-    <!-- Próxima página -->
-    <app-round-icon-button
-      iconSrc="assets/white-arrow-forward-icon.svg"
-      ariaLabel="Próxima página"
-      [disabled]="!hasNextPage()"
-      (clicked)="nextPage()"
-    />
-    @if (isLastPage()) {
-      <app-round-icon-button
-        (clicked)="createNextPage()" label="New Page" iconSrc="assets/white-add-icon.svg" text="New page"
-      />
-    }
+        <app-search-bar />
+
+        <app-round-icon-button
+          iconSrc="assets/white-arrow-forward-icon.svg"
+          ariaLabel="Próxima página"
+          [disabled]="!hasNextPage()"
+          (clicked)="nextPage()"
+        />
+      </div>
+
+      @if (isLastPage()) {
+        <div class="absolute left-full top-0 ml-3">
+          <app-round-icon-button
+            iconSrc="assets/white-add-icon.svg"
+            ariaLabel="Criar nova página"
+            text="New page"
+            (clicked)="createNextPage()"
+          />
+        </div>
+      }
+    </div>
   </div>
-
-</div>
 
     <app-notebook-cover class="block w-full">
       <div
