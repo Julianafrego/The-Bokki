@@ -8,6 +8,7 @@ import { Component, input, output } from '@angular/core';
 })
 export class RoundIconButton {
   iconSrc = input.required<string>();
+  text = input<string | null>(null);
   ariaLabel = input<string>('Voltar');
   disabled = input(false);
   clicked = output<void>();
