@@ -52,6 +52,19 @@ export class Notebook {
     );
   })
 
+  readonly isLastPage = computed(() => {
+    const pages = this.pages();
+
+    if (pages.length === 0) return true;
+
+    const lastPosition = Math.max(
+      ...pages.map(page => page.position)
+    );
+
+    return this.visiblePages().some(
+      page => page.position === lastPosition
+    );
+  });
 
   ngOnInit(): void {
     const rawId = this.route.snapshot.paramMap.get('id');
@@ -91,23 +104,43 @@ export class Notebook {
     this.location.back();
   }
 
-  async nextPage(): Promise<void> {
-    const currentPosition = this.currentPagePosition();
+  readonly nextPagePosition = computed(() =>
+    this.isSpreadMode()
+      ? Math.floor((this.currentPagePosition() - 1) / 2) * 2 + 3
+      : this.currentPagePosition() + 1
+  );
 
-    let nextPosition: number;
+  readonly hasNextPage = computed(() =>
+    this.pages().some(
+      page => page.position === this.nextPagePosition()
+    )
+  );
 
-    if (this.isSpreadMode()) {
-      const firstPosition =
-        Math.floor((currentPosition - 1) / 2) * 2 + 1;
+  nextPage(): void {
+    if (!this.hasNextPage()) return;
 
-      nextPosition = firstPosition + 2;
-    } else {
-      nextPosition = currentPosition + 1;
+    this.currentPagePosition.set(this.nextPagePosition());
+  }
+
+  async createNextPage(): Promise<void> {
+    const notebookId = this.notebookId();
+
+    if (notebookId === null) return;
+
+    try {
+      const newPage = await this.contentRepository.createPage(notebookId);
+
+      this.pages.update(pages => [...pages, newPage]);
+
+      this.currentPagePosition.set(
+        this.isSpreadMode()
+          ? Math.floor((newPage.position - 1) / 2) * 2 + 1
+          : newPage.position
+      );
+
+    } catch (error) {
+      console.error('Could not create notebook page:', error);
     }
-
-    await this.ensurePageExists(nextPosition);
-
-    this.currentPagePosition.set(nextPosition);
   }
 
   previousPage(): void {

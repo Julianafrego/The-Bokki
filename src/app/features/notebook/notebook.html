@@ -25,8 +25,14 @@
     <app-round-icon-button
       iconSrc="assets/white-arrow-forward-icon.svg"
       ariaLabel="Próxima página"
+      [disabled]="!hasNextPage()"
       (clicked)="nextPage()"
     />
+    @if (isLastPage()) {
+      <app-round-icon-button
+        (clicked)="createNextPage()" label="New Page" iconSrc="assets/white-add-icon.svg" text="New page"
+      />
+    }
   </div>
 
 </div>
