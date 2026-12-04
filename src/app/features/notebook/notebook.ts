@@ -32,7 +32,7 @@ export class Notebook {
   readonly pages = signal<NotebookPageModel[]>([]);
   readonly textBoxes = signal<TextBoxModel[]>([]);
 
-  notebookcolor = '#AD7947';
+  readonly notebookColor = signal('#AD7947');
 
   readonly currentPagePosition = signal(1);
   readonly isWideScreen = signal(window.innerWidth >= 1000);
@@ -130,6 +130,7 @@ export class Notebook {
       const notebook = await this.notebookRepository.getNotebookById(notebookId);
       if (notebook) {
         this.notebookTitle.set(notebook.title);
+        this.notebookColor.set(notebook.color);
       }
     
       await this.contentRepository.ensureInitialPages(notebookId);
