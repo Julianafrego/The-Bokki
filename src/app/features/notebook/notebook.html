@@ -75,38 +75,119 @@
       <!-- Menu de páginas -->
       <app-round-icon-button
         iconSrc="assets/white-menu-icon.svg"
-        ariaLabel="Visualizar páginas"
+        ariaLabel="View Page List"
+        (clicked)="togglePageList()"
       />
     </div>
   </div>
 
-    <app-notebook-cover class="block w-full">
-      <div
-      class="relative mx-auto grid w-full min-w-0 gap-0"
-      [class.grid-cols-1]="!isSpreadMode()"
-      [class.grid-cols-2]="isSpreadMode()"
-      >
 
-      @for (page of visiblePages(); track page.id) {
-        <app-notebook-page
-          [pageId]="page.id"
-          [title]="page.title"
-          [pageNumber]="page.position"
-          [initialTextBoxes]="getTextBoxesForPage(page.id)"
-          (textBoxesChange)="updateTextBoxes(page.id, $event)"
-          (titleChange)="updatePageTitle(page.id, $event)"
-        />
-      }
-      @if (isSpreadMode()) {
+  <div class="relative flex min-w-0 items-stretch gap-4">
+  
+    <!-- Notebook -->
+    <section class="min-w-0 flex-1">
+      <app-notebook-cover class="block w-full min-w-0">
+        
         <div
-          class="pointer-events-none absolute
-                left-1/2 top-0 bottom-0 z-10
-                w-px -translate-x-1/2
-                bg-[#CFB994]"
-        ></div>
-      }
-      </div>
+          class="relative mx-auto grid w-full min-w-0 gap-0"
+          [class.grid-cols-1]="!isSpreadMode()"
+          [class.grid-cols-2]="isSpreadMode()"
+        >
 
-    </app-notebook-cover>
+          @for (page of visiblePages(); track page.id) {
+            <app-notebook-page
+              [pageId]="page.id"
+              [title]="page.title"
+              [pageNumber]="page.position"
+              [initialTextBoxes]="getTextBoxesForPage(page.id)"
+              (textBoxesChange)="updateTextBoxes(page.id, $event)"
+              (titleChange)="updatePageTitle(page.id, $event)"
+            />
+          }
 
+          @if (isSpreadMode()) {
+            <div
+              class="pointer-events-none absolute
+                    left-1/2 top-0 bottom-0 z-10
+                    w-px -translate-x-1/2
+                    bg-[#CFB994]"
+            ></div>
+          }
+
+        </div>
+      </app-notebook-cover>
+    </section>
+
+        @if (isPageListOpen()) {
+      <aside class="z-30 flex min-h-0 shrink-0 flex-col rounded-xl border border-oak-100
+            bg-bege p-3 shadow-[0_2px_10px_rgba(0,0,0,0.10)]"
+            [class.absolute]="isCompactScreen()"
+            [class.inset-0]="isCompactScreen()"
+            [class.relative]="!isCompactScreen()"
+            [style.width]="isCompactScreen()
+              ? null
+              : 'clamp(150px, 18vw, 240px)'"
+            aria-label="Page List"
+      >
+          <!-- Panel header -->
+          <header
+            class="mb-3 flex items-center justify-between
+                  border-b border-stone-200 pb-3"
+          >
+            <h2 class="font-semibold text-oak-grain">
+              Pages
+            </h2>
+
+            <button
+              type="button"
+              class="flex h-8 w-8 items-center justify-center
+                    rounded-full text-2xl text-stone-500
+                    transition hover:bg-oak-100"
+              aria-label="Close page list"
+              (click)="closePageList()"
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          </header>
+
+           <!-- Pages -->
+          <nav
+            class="min-h-0 flex-1 space-y-1 overflow-y-auto"
+            aria-label="Page List"
+          >
+
+            @for (page of orderedPages(); track page.id) {
+              <button
+                type="button"
+                class="flex w-full min-w-0 items-center gap-3
+                      rounded-lg px-3 py-2 text-left
+                      transition-colors hover:bg-[#F5EEE5]"
+                [style.backgroundColor]="isPageVisible(page.id)
+                  ? 'var(--color-oak-100)'
+                  : 'transparent'"
+                (click)="selectPage(page)"
+              >
+
+                <!-- Page number -->
+                <span
+                  class="shrink-0 text-xs font-semibold
+                        tabular-nums text-[#A47A53]"
+                >
+                  {{ page.position }}
+                </span>
+
+                <!-- Page title -->
+                <span
+                  class="min-w-0 flex-1 truncate text-sm
+                        text-stone-700"
+                  [title]="page.title || 'Untitled'"
+                >
+                  {{ page.title || 'Untitled' }}
+                </span>
+              </button>
+            }
+          </nav>
+      </aside>
+    }
+  </div>
 </main>

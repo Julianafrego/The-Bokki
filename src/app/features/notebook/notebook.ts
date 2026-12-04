@@ -36,11 +36,20 @@ export class Notebook {
 
   readonly currentPagePosition = signal(1);
   readonly isWideScreen = signal(window.innerWidth >= 1000);
+  readonly isCompactScreen = signal(window.innerWidth < 768);
+
   readonly forceSinglePage = signal(false);
 
   readonly isSpreadMode = computed(() =>
     this.isWideScreen() && !this.forceSinglePage()
   )
+
+  readonly isPageListOpen = signal(false);
+  readonly orderedPages = computed(() =>
+    [...this.pages()].sort(
+      (a, b) => a.position - b.position
+    )
+  );
 
   ngOnInit(): void {
     const rawId = this.route.snapshot.paramMap.get('id');
@@ -61,6 +70,13 @@ export class Notebook {
   
   togglePageLayout(): void {
     this.forceSinglePage.update(value => !value);
+  }
+
+  togglePageList(): void {
+    this.isPageListOpen.update(isOpen => !isOpen);
+  }
+  closePageList(): void {
+    this.isPageListOpen.set(false);
   }
 
   readonly visiblePages = computed(() => {
@@ -94,6 +110,20 @@ export class Notebook {
       page => page.position === lastPosition
     );
   });
+
+  selectPage(page: NotebookPageModel): void {
+    const targetPosition = this.isSpreadMode()
+      ? Math.floor((page.position - 1) / 2) * 2 + 1
+      : page.position;
+      
+    this.currentPagePosition.set(targetPosition);
+  }
+
+  isPageVisible(pageId: number): boolean {
+    return this.visiblePages().some(
+      page => page.id === pageId
+    );
+  }
 
   private async loadNotebookContent(notebookId: number): Promise<void> {
     try {
@@ -203,9 +233,11 @@ export class Notebook {
 
   @HostListener('window:resize')
   onWindowResize(): void {
-    this.isWideScreen.set(window.innerWidth >= 1000);
+    const width = window.innerWidth;
+    this.isCompactScreen.set(width < 768);
+    this.isWideScreen.set(width >= 1000);
   }
-
+  
   @HostListener('document:keydown', ['$event'])
   
   onKeyboardNavigation(event: KeyboardEvent): void {
