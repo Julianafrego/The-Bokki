@@ -2,15 +2,33 @@
   overflow-hidden [px-4 py-3 md:px-8 
    bg-[linear-gradient(180deg,var(--color-oak-100)_0%,var(--color-oak-200)_100%)]">
 
-  <div class="relative mx-auto flex w-full items-center justify-between pb-2">
+  <div class="relative mx-auto grid w-full
+        grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]
+        items-center gap-2 pb-2">
 
-    <app-round-icon-button
-      iconSrc="assets/white-shelf-icon.svg"
-      ariaLabel="Voltar à estante"
-      (clicked)="backPage()"
-    />
+    <!-- back + bokki tittle -->
+    <div class="flex min-w-0 items-center gap-3">
+      <app-round-icon-button
+        iconSrc="assets/white-shelf-icon.svg"
+        ariaLabel="Voltar à estante"
+        (clicked)="backPage()"
+      />
 
-    <div class="absolute left-1/2 -translate-x-1/2">
+      <div
+        class="min-w-0 max-w-[clamp(4rem,18vw,15rem)]
+              border-l border-[#C49A6C] pl-3"
+      >
+        <h1
+          class="truncate text-sm font-semibold
+                tracking-wide text-[#8F613B] sm:text-base"
+          [title]="notebookTitle()"
+        >
+          {{ notebookTitle() }}
+        </h1>
+      </div>
+    </div>
+  
+    <div class="relative justify-self-center">
       <div class="flex items-center gap-1">
         <app-round-icon-button
           iconSrc="assets/white-arrow-back-icon.svg"
@@ -40,7 +58,7 @@
         </div>
       }
     </div>
-    <div class="flex items-center gap-2">
+    <div class="flex items-center justify-self-end gap-2">
       <!-- Alternar visualização -->
       @if (isWideScreen()) {
         <app-round-icon-button
