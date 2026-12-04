@@ -35,7 +35,7 @@
   <!-- write/edit area -->
   <div
     #canvas
-    class="page-canvas cursor-text"
+    class="page-canvas flex-1 cursor-text"
     (click)="createTextBoxAt($event)"
   >
 
@@ -191,8 +191,8 @@
 
 
   <!-- page num -->
-  <footer class="mt-6 flex justify-center">
-    <span class="text-xs text-stone-400">
+  <footer class="mt-auto flex shrink-0 justify-center ">
+    <span class="text-xs leading-none text-stone-400">
       {{ pageNumber() }}
     </span>
   </footer>
