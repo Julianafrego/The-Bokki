@@ -180,6 +180,27 @@ export class SqliteRepository implements NotebookRepository, NotebookContentRepo
         }
     }
 
+    async updatePage(
+        page: NotebookPageModel
+        ): Promise<NotebookPageModel> {
+        const db = await this.dbPromise;
+
+        const result = await db.execute(
+            'UPDATE notebook_pages SET title = $1 WHERE id = $2 AND notebook_id = $3',
+            [
+            page.title,
+            page.id,
+            page.notebookId,
+            ]
+        );
+
+        if (result.rowsAffected === 0) {
+            throw new Error('Notebook page not found');
+        }
+
+        return page;
+    }
+    
     async createPage(notebookId: number): Promise<NotebookPageModel> {
         const db = await this.dbPromise;
 

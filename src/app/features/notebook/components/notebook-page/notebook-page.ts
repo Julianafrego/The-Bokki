@@ -54,6 +54,10 @@ export class NotebookPage {
   pageId = input.required<number>();
   pageNumber = input<number>(1);
 
+  readonly titleChange = output<string>();
+  readonly isEditingTitle = signal(false);
+  readonly editedTitle = signal('');
+
   readonly canvas =
     viewChild.required<ElementRef<HTMLDivElement>>('canvas');
 
@@ -89,6 +93,34 @@ export class NotebookPage {
         this.initializedFromInput = true;
       }
     });
+  }
+
+  // editting title
+  startEditingTitle(): void {
+    this.isEditingTitle.set(true);
+    this.editedTitle.set(this.title());
+  }
+  
+  cancelEditingTitle(): void {
+    this.isEditingTitle.set(false);
+    this.editedTitle.set('');
+  }
+
+  saveTitle(): void {
+    const newTitle = this.editedTitle().trim();
+
+    if (!newTitle) {
+      this.cancelEditingTitle();
+      return;
+    }
+    
+    if (newTitle === this.title()) {
+      this.cancelEditingTitle();
+      return;
+    }
+
+    this.titleChange.emit(newTitle);
+    this.isEditingTitle.set(false);
   }
 
   // create new box

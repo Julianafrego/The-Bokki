@@ -236,6 +236,35 @@ export class Notebook {
     }
   }
 
+  async updatePageTitle(
+    pageId: number, 
+    newTitle: string
+  ): Promise<void> {
+    const currentPage = this.pages().find(
+      page => page.id === pageId
+    );
+
+    if (!currentPage) return;
+
+    const updatedPage = {
+        ...currentPage,
+        title: newTitle,
+      };
+
+    try {
+      const savedPage = await this.contentRepository.updatePage(updatedPage);
+
+      this.pages.update(pages =>
+        pages.map(page =>
+          page.id === savedPage.id ? savedPage : page
+        )
+      );
+    } catch (error) {
+      console.error('Could not update page title:', error);
+      throw error;
+    }
+  }
+
   updateTextBoxes(
     pageId: number,
     updatedBoxes: TextBoxModel[]

@@ -94,6 +94,7 @@
           [pageNumber]="page.position"
           [initialTextBoxes]="getTextBoxesForPage(page.id)"
           (textBoxesChange)="updateTextBoxes(page.id, $event)"
+          (titleChange)="updatePageTitle(page.id, $event)"
         />
       }
       @if (isSpreadMode()) {
