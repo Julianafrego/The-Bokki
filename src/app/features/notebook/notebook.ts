@@ -4,6 +4,7 @@ import { NotebookPage } from './components/notebook-page/notebook-page';
 import { NotebookCover } from './components/notebook-cover/notebook-cover';
 import { SearchBar } from '../../shared/ui/search-bar/search-bar';
 import { ActivatedRoute, Router } from '@angular/router';
+import { NotebookRepository } from '../../data/repository/notebook.repository';
 import { NotebookContentRepository } from '../../data/repository/notebook-content.repository';
 import type { NotebookPageModel } from '../../data/models/notebook-page.model';
 import type { TextBoxModel } from '../../data/models/text-box.model';
@@ -22,10 +23,12 @@ export class Notebook {
   
   readonly notebookId = signal<number | null>(null);
   
+  private notebookRepository = inject(NotebookRepository);
   private contentRepository = inject(NotebookContentRepository);
 
   private location = inject(Location);
 
+  readonly notebookTitle = signal('');
   readonly pages = signal<NotebookPageModel[]>([]);
   readonly textBoxes = signal<TextBoxModel[]>([]);
 
@@ -94,8 +97,12 @@ export class Notebook {
 
   private async loadNotebookContent(notebookId: number): Promise<void> {
     try {
+      const notebook = await this.notebookRepository.getNotebookById(notebookId);
+      if (notebook) {
+        this.notebookTitle.set(notebook.title);
+      }
+    
       await this.contentRepository.ensureInitialPages(notebookId);
-
       const content = await this.contentRepository.getNotebookContent(notebookId);
 
       this.pages.set(content.pages);
