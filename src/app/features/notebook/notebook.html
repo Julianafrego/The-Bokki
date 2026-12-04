@@ -9,7 +9,7 @@
     <!-- back + bokki tittle -->
     <div class="flex min-w-0 items-center gap-3">
       <app-round-icon-button
-        iconSrc="assets/white-shelf-icon.svg"
+        iconSrc="assets/icons/white-shelf-icon.svg"
         ariaLabel="Voltar à estante"
         (clicked)="backPage()"
       />
@@ -31,7 +31,7 @@
     <div class="relative justify-self-center">
       <div class="flex items-center gap-1">
         <app-round-icon-button
-          iconSrc="assets/white-arrow-back-icon.svg"
+          iconSrc="assets/icons/white-arrow-back-icon.svg"
           ariaLabel="Página anterior"
           [disabled]="currentPagePosition() === 1"
           (clicked)="previousPage()"
@@ -40,7 +40,7 @@
         <app-search-bar />
 
         <app-round-icon-button
-          iconSrc="assets/white-arrow-forward-icon.svg"
+          iconSrc="assets/icons/white-arrow-forward-icon.svg"
           ariaLabel="Próxima página"
           [disabled]="!hasNextPage()"
           (clicked)="nextPage()"
@@ -50,7 +50,7 @@
       @if (isLastPage()) {
         <div class="absolute left-full top-0 min-[450px]:ml-2 ">
           <app-round-icon-button
-            iconSrc="assets/white-add-icon.svg"
+            iconSrc="assets/icons/white-add-icon.svg"
             ariaLabel="Criar nova página"
             text="New page"
             (clicked)="createNextPage()"
@@ -63,8 +63,8 @@
       @if (isWideScreen()) {
         <app-round-icon-button
           [iconSrc]="isSpreadMode()
-            ? 'assets/white-single-page-icon.svg'
-            : 'assets/white-two-pages-icon.svg'"
+            ? 'assets/icons/white-single-page-icon.svg'
+            : 'assets/icons/white-two-pages-icon.svg'"
           [ariaLabel]="isSpreadMode()
             ? 'Ativar visualização de página única'
             : 'Ativar visualização de duas páginas'"
@@ -74,7 +74,7 @@
 
       <!-- Menu de páginas -->
       <app-round-icon-button
-        iconSrc="assets/white-menu-icon.svg"
+        iconSrc="assets/icons/white-menu-icon.svg"
         ariaLabel="View Page List"
         (clicked)="togglePageList()"
       />
@@ -86,7 +86,7 @@
   
     <!-- Notebook -->
     <section class="min-w-0 flex-1">
-      <app-notebook-cover class="block w-full min-w-0">
+      <app-notebook-cover class="block w-full min-w-0" [coverColor]="notebookColor()">
         
         <div
           class="relative mx-auto grid w-full min-w-0 gap-0"
