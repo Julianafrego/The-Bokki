@@ -155,37 +155,134 @@
             class="min-h-0 flex-1 space-y-1 overflow-y-auto"
             aria-label="Page List"
           >
+          @for (page of orderedPages(); track page.id) {
+            <div class="relative flex w-full items-center gap-1">
 
-            @for (page of orderedPages(); track page.id) {
-              <button
-                type="button"
-                class="flex w-full min-w-0 items-center gap-3
-                      rounded-lg px-3 py-2 text-left
-                      transition-colors hover:bg-[#F5EEE5]"
-                [style.backgroundColor]="isPageVisible(page.id)
-                  ? 'var(--color-oak-100)'
-                  : 'transparent'"
-                (click)="selectPage(page)"
-              >
+              @if (editingPageId() === page.id) {
 
-                <!-- Page number -->
+                <!-- page number -->
                 <span
-                  class="shrink-0 text-xs font-semibold
-                        tabular-nums text-[#A47A53]"
+                  class="shrink-0 px-2 text-xs font-semibold
+                        tabular-nums text-caramel-400"
                 >
                   {{ page.position }}
                 </span>
 
-                <!-- Page title -->
-                <span
-                  class="min-w-0 flex-1 truncate text-sm
-                        text-stone-700"
-                  [title]="page.title || 'Untitled'"
+                <!-- edit title -->
+                <input
+                  type="text"
+                  [value]="editedPageTitle()"
+                  (input)="editedPageTitle.set($any($event.target).value)"
+                  (keydown.enter)="savePageTitle(page)"
+                  (keydown.escape)="cancelEditingPageTitle()"
+                  placeholder="Page name"
+                  class="min-w-0 flex-1 rounded-md border border-oak-100
+                        bg-white px-2 py-1 text-sm text-stone-700
+                        outline-none focus:border-oak-grain"
+                  aria-label="Page Name"
+                />
+
+                <!-- Save title -->
+                <button
+                  type="button"
+                  class="shrink-0 rounded-md px-2 py-1
+                        text-sm font-semibold text-green-700
+                        hover:bg-green-50"
+                  aria-label="Save Name"
+                  (click)="savePageTitle(page)"
                 >
-                  {{ page.title || 'Untitled' }}
-                </span>
-              </button>
-            }
+                  ✓
+                </button>
+
+                <!-- Cancel -->
+                <button
+                  type="button"
+                  class="shrink-0 rounded-md px-2 py-1
+                        text-sm text-stone-500 hover:bg-stone-100"
+                  aria-label="Cancel Edit"
+                  (click)="cancelEditingPageTitle()"
+                >
+                  ×
+                </button>
+
+              } @else {
+
+                <!-- Select page -->
+                <button
+                  type="button"
+                  class="flex min-w-0 flex-1 items-center gap-3
+                        rounded-lg px-3 py-2 text-left
+                        transition-colors hover:bg-[#F5EEE5]"
+                  [style.backgroundColor]="isPageVisible(page.id)
+                    ? 'var(--color-oak-100)'
+                    : 'transparent'"
+                  (click)="selectPage(page)"
+                >
+                  <span
+                    class="shrink-0 text-xs font-semibold
+                          tabular-nums text-[#A47A53]"
+                  >
+                    {{ page.position }}
+                  </span>
+
+                  <span
+                    class="min-w-0 flex-1 truncate text-sm text-stone-700"
+                    [title]="page.title || 'Untitled'"
+                  >
+                    {{ page.title || 'Untitled' }}
+                  </span>
+
+                                  <!--  page actions -->
+                  <button
+                    type="button"
+                    class="flex h-8 w-8 shrink-0 items-center justify-center
+                          rounded-lg text-xl text-stone-500
+                          transition hover:bg-oak-100"
+                    aria-label="Page actions"
+                    [attr.aria-expanded]="openPageMenuId() === page.id"
+                    (click)="togglePageMenu(page.id)"
+                  >
+                    ⋮
+                  </button>
+                </button>
+
+                <!-- Menu - actions -->
+                @if (openPageMenuId() === page.id) {
+                  <div
+                    class="absolute right-1 top-full z-40 mt-1
+                          w-36 rounded-lg border border-oak-100
+                          bg-bege p-1 shadow-lg"
+                  >
+                    <button
+                      type="button"
+                      class="flex w-full items-center rounded-md
+                            px-3 py-2 text-left text-sm text-stone-700
+                            hover:bg-oak-100"
+                      (click)="startEditingPageTitle(page)"
+                    >
+                      Edit name
+                    </button>
+
+                    <button
+                      type="button"
+                      class="flex w-full items-center rounded-md
+                            px-3 py-2 text-left text-sm text-red-600
+                            hover:bg-red-50
+                            disabled:cursor-not-allowed disabled:opacity-40"
+                      [disabled]="pages().length <= 2"
+                      [title]="pages().length <= 2
+                        ? 'A notebook must have at least two pages'
+                        : 'Delete page'"
+                      (click)="requestPageDeletion(page)"
+                    >
+                      Delete page
+                    </button>
+                  </div>
+                }
+
+              }
+            </div>
+          }
           </nav>
           <button
             type="button"
@@ -202,4 +299,17 @@
       </aside>
     }
   </div>
+    @if (pageToDelete(); as page) {
+    <app-confirm-dialog
+      title="Delete page?"
+      [message]="'Are you sure you want to delete ' +
+        (page.title || 'Untitled') +
+        '? All text boxes on this page will also be deleted. This action cannot be undone.'"
+      confirmLabel="Delete page"
+      cancelLabel="Cancel"
+      [danger]="true"
+      (confirm)="confirmDeletePage()"
+      (cancel)="cancelPageDeletion()"
+    />
+  }
 </main>
