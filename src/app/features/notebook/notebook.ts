@@ -8,14 +8,12 @@ import { NotebookRepository } from '../../data/repository/notebook.repository';
 import { NotebookContentRepository } from '../../data/repository/notebook-content.repository';
 import type { NotebookPageModel } from '../../data/models/notebook-page.model';
 import type { TextBoxModel } from '../../data/models/text-box.model';
-import { AngularMarkViewComponent } from 'ngx-tiptap';
 import { RoundIconButton } from '../../shared/ui/round-icon-button/round-icon-button';
-import { Button } from '../../shared/ui/button/button';
 import { HotToastService } from '@ngxpert/hot-toast';
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog/confirm-dialog';
 
 @Component({
-  imports: [NotebookPage, NotebookCover, SearchBar, RoundIconButton, ConfirmDialog, AngularMarkViewComponent, Button],
+  imports: [NotebookPage, NotebookCover, SearchBar, RoundIconButton, ConfirmDialog],
   selector: 'app-notebook',
   templateUrl: './notebook.html',
 })
