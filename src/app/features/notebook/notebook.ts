@@ -12,9 +12,10 @@ import { AngularMarkViewComponent } from 'ngx-tiptap';
 import { RoundIconButton } from '../../shared/ui/round-icon-button/round-icon-button';
 import { Button } from '../../shared/ui/button/button';
 import { HotToastService } from '@ngxpert/hot-toast';
+import { ConfirmDialog } from '../../shared/ui/confirm-dialog/confirm-dialog';
 
 @Component({
-  imports: [NotebookPage, NotebookCover, SearchBar, RoundIconButton, AngularMarkViewComponent, Button],
+  imports: [NotebookPage, NotebookCover, SearchBar, RoundIconButton, ConfirmDialog, AngularMarkViewComponent, Button],
   selector: 'app-notebook',
   templateUrl: './notebook.html',
 })
@@ -184,8 +185,10 @@ export class Notebook {
 
       this.pageToDelete.set(null);
       this.openPageMenuId.set(null);
+      this.toast.success('Page deleted successfully!');
     } catch (error) {
       console.error('Could not delete page:', error);
+      this.toast.error('Could not delete page. Please try again.');
     } finally {
       this.isDeletingPage.set(false);
     }
