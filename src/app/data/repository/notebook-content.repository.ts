@@ -19,4 +19,9 @@ export abstract class NotebookContentRepository {
   abstract updatePage(
     page: NotebookPageModel
   ): Promise<NotebookPageModel>;
+
+  abstract deletePage(
+    pageId: number,
+    notebookId: number
+  ): Promise<void>;
 }

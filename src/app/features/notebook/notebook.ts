@@ -11,6 +11,7 @@ import type { TextBoxModel } from '../../data/models/text-box.model';
 import { AngularMarkViewComponent } from 'ngx-tiptap';
 import { RoundIconButton } from '../../shared/ui/round-icon-button/round-icon-button';
 import { Button } from '../../shared/ui/button/button';
+import { HotToastService } from '@ngxpert/hot-toast';
 
 @Component({
   imports: [NotebookPage, NotebookCover, SearchBar, RoundIconButton, AngularMarkViewComponent, Button],
@@ -31,6 +32,14 @@ export class Notebook {
   readonly notebookTitle = signal('');
   readonly pages = signal<NotebookPageModel[]>([]);
   readonly textBoxes = signal<TextBoxModel[]>([]);
+
+  readonly editingPageId = signal<number | null>(null);
+  readonly editedPageTitle = signal('');
+
+  readonly openPageMenuId = signal<number | null>(null);
+
+  readonly pageToDelete = signal<NotebookPageModel | null>(null);
+  readonly isDeletingPage = signal(false);
 
   readonly notebookColor = signal('#AD7947');
 
@@ -78,6 +87,108 @@ export class Notebook {
   closePageList(): void {
     this.isPageListOpen.set(false);
   }
+
+  togglePageMenu(pageId: number): void {
+    this.openPageMenuId.update(currentId =>
+      currentId === pageId ? null : pageId
+    );
+  }
+
+  startEditingPageTitle(page: NotebookPageModel): void {
+    this.openPageMenuId.set(null);
+    this.editingPageId.set(page.id);
+    this.editedPageTitle.set(page.title);
+  }
+
+  cancelEditingPageTitle(): void {
+    this.editingPageId.set(null);
+    this.editedPageTitle.set('');
+  }
+
+  requestPageDeletion(page: NotebookPageModel): void {
+    this.openPageMenuId.set(null);
+
+    if (this.pages().length <= 2) return;
+
+    this.pageToDelete.set(page);
+  }
+
+  cancelPageDeletion(): void {
+    if (this.isDeletingPage()) return;
+    this.pageToDelete.set(null);
+  }
+
+  async confirmDeletePage(): Promise<void> {
+    const page = this.pageToDelete();
+    const notebookId = this.notebookId();
+    
+    if (!page || notebookId === null || this.isDeletingPage()) return;
+
+    const previousPages = this.orderedPages();
+
+    if (previousPages.length <= 2) return;
+
+    // indetify the next page to display after deletion
+    const currentlyVisiblePages = this.visiblePages();
+    
+    const currentAnchor = currentlyVisiblePages.find(
+      visiblePage => visiblePage.id !== page.id
+    )
+
+    // if page to delete is the only visible page, fallback to previous page in the list
+    const fallbackIndex = currentAnchor
+      ? previousPages.findIndex(p => p.id === currentAnchor.id)
+      : previousPages.findIndex(p => p.id === page.id);
+
+    this.isDeletingPage.set(true);
+
+    try {
+      await this.contentRepository.deletePage(page.id, notebookId);
+      
+      // update local list of pages to reflect deletion immediately
+      const remainingPages = previousPages
+        .filter(p => p.id !== page.id)
+        .map(p => ({ 
+          ...p, 
+          position: p.position > page.position
+            ? p.position - 1
+            : p.position,
+        }));
+       
+      this.pages.set(remainingPages);
+
+      this.textBoxes.update(boxes =>
+        boxes.filter(box => box.pageId !== page.id)
+      );
+      
+      
+      const targetPage =
+        (currentAnchor
+          ? remainingPages.find(p => p.id === currentAnchor.id)
+          : undefined)
+        ?? remainingPages[
+          Math.min(
+            Math.max(fallbackIndex, 0),
+            remainingPages.length - 1
+          )
+        ];
+      if (targetPage) {
+        const targetPosition = this.isSpreadMode()
+          ? Math.floor((targetPage.position - 1) / 2) * 2 + 1
+          : targetPage.position;
+
+        this.currentPagePosition.set(targetPosition);
+      }
+
+      this.pageToDelete.set(null);
+      this.openPageMenuId.set(null);
+    } catch (error) {
+      console.error('Could not delete page:', error);
+    } finally {
+      this.isDeletingPage.set(false);
+    }
+  }
+
 
   readonly visiblePages = computed(() => {
     const pages = this.pages();

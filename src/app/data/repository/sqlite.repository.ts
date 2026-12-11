@@ -44,9 +44,20 @@ const migrations: string[] = [
         ON DELETE CASCADE
   )`,
   `CREATE INDEX IF NOT EXISTS idx_text_boxes_page_id
-    ON text_boxes(page_id)`
+    ON text_boxes(page_id)`,
+  `CREATE TRIGGER IF NOT EXISTS compact_page_positions_after_delete
+    AFTER DELETE ON notebook_pages
+    BEGIN
+      UPDATE notebook_pages
+      SET position = -position
+      WHERE notebook_id = OLD.notebook_id
+        AND position > OLD.position;
 
-
+      UPDATE notebook_pages
+      SET position = -position - 1
+      WHERE notebook_id = OLD.notebook_id
+        AND position < 0;
+    END`
 ];
 
 //the structure in the database
@@ -220,6 +231,45 @@ export class SqliteRepository implements NotebookRepository, NotebookContentRepo
             position,
             title,
         };
+    }
+
+    async deletePage(
+        pageId: number,
+        notebookId: number
+        ): Promise<void> {
+        const db = await this.dbPromise;
+
+        const pageRows = await db.select<{ id: number }[]>(
+            `SELECT id
+            FROM notebook_pages
+            WHERE id = $1 AND notebook_id = $2`,
+            [pageId, notebookId]
+        );
+
+        if (pageRows.length === 0) {
+            throw new Error('Notebook page not found');
+        }
+
+        const countRows = await db.select<{ total: number }[]>(
+            `SELECT COUNT(*) AS total
+            FROM notebook_pages
+            WHERE notebook_id = $1`,
+            [notebookId]
+        );
+
+        if (countRows[0].total <= 2) {
+            throw new Error('A notebook must have at least two pages');
+        }
+
+        const result = await db.execute(
+            `DELETE FROM notebook_pages
+            WHERE id = $1 AND notebook_id = $2`,
+            [pageId, notebookId]
+        );
+
+        if (result.rowsAffected === 0) {
+            throw new Error('Could not delete notebook page');
+        }
     }
 
     async getNotebookContent( notebookId: number ): Promise<NotebookContentModel> {
