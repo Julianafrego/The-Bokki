@@ -49,6 +49,8 @@ export class Notebook {
 
   readonly forceSinglePage = signal(false);
 
+  private toast = inject(HotToastService);
+
   readonly isSpreadMode = computed(() =>
     this.isWideScreen() && !this.forceSinglePage()
   )
@@ -380,22 +382,46 @@ export class Notebook {
     }
   }
 
+  //get text
+  async savePageTitle(page: NotebookPageModel): Promise<void> {
+    const newTitle = this.editedPageTitle().trim();
+
+    if (!newTitle) {
+      this.toast.error('Page name cannot be empty.');
+      return;
+    }
+
+    if (newTitle === page.title) {
+      this.cancelEditingPageTitle();
+      return;
+    }
+
+    const saved = await this.updatePageTitle(page.id, newTitle);
+
+    if (saved) {
+      this.cancelEditingPageTitle();
+    }
+  }
+
+  // save in sqlite
   async updatePageTitle(
     pageId: number, 
     newTitle: string
-  ): Promise<void> {
-    const currentPage = this.pages().find(
-      page => page.id === pageId
-    );
-
-    if (!currentPage) return;
-
-    const updatedPage = {
-        ...currentPage,
-        title: newTitle,
-      };
-
+  ): Promise<boolean> {
     try {
+      const currentPage = this.pages().find(
+        page => page.id === pageId
+      );
+
+      if (!currentPage) {
+        throw new Error('Notebook page not found');
+      }
+
+      const updatedPage = {
+          ...currentPage,
+          title: newTitle,
+        };
+
       const savedPage = await this.contentRepository.updatePage(updatedPage);
 
       this.pages.update(pages =>
@@ -403,9 +429,14 @@ export class Notebook {
           page.id === savedPage.id ? savedPage : page
         )
       );
+
+      this.toast.success('Page name updated!');
+      return true;
     } catch (error) {
       console.error('Could not update page title:', error);
-      throw error;
+      
+      this.toast.error('Could not update page name. Please try again.');
+      return false;
     }
   }
 
