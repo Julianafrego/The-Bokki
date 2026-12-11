@@ -160,7 +160,7 @@
 
               @if (editingPageId() === page.id) {
 
-                <!-- page number -->
+                <!-- Number page-->
                 <span
                   class="shrink-0 px-2 text-xs font-semibold
                         tabular-nums text-caramel-400"
@@ -182,7 +182,7 @@
                   aria-label="Page Name"
                 />
 
-                <!-- Save title -->
+                <!-- Save -->
                 <button
                   type="button"
                   class="shrink-0 rounded-md px-2 py-1
@@ -194,7 +194,7 @@
                   ✓
                 </button>
 
-                <!-- Cancel -->
+                <!-- Cancelar -->
                 <button
                   type="button"
                   class="shrink-0 rounded-md px-2 py-1
@@ -231,11 +231,14 @@
                   >
                     {{ page.title || 'Untitled' }}
                   </span>
+                </button>
 
-                                  <!--  page actions -->
+                <!-- page actions -->
+                <div class="relative shrink-0" data-page-menu>
+
                   <button
                     type="button"
-                    class="flex h-8 w-8 shrink-0 items-center justify-center
+                    class="flex h-8 w-8 items-center justify-center
                           rounded-lg text-xl text-stone-500
                           transition hover:bg-oak-100"
                     aria-label="Page actions"
@@ -244,42 +247,41 @@
                   >
                     ⋮
                   </button>
-                </button>
 
-                <!-- Menu - actions -->
-                @if (openPageMenuId() === page.id) {
-                  <div
-                    class="absolute right-1 top-full z-40 mt-1
-                          w-36 rounded-lg border border-oak-100
-                          bg-bege p-1 shadow-lg"
-                  >
-                    <button
-                      type="button"
-                      class="flex w-full items-center rounded-md
-                            px-3 py-2 text-left text-sm text-stone-700
-                            hover:bg-oak-100"
-                      (click)="startEditingPageTitle(page)"
+                  <!-- Menu - actions -->
+                  @if (openPageMenuId() === page.id) {
+                    <div
+                      class="absolute right-1 top-full z-40 mt-1
+                            w-36 rounded-lg border border-oak-100
+                            bg-bege p-1 shadow-lg"
                     >
-                      Edit name
-                    </button>
+                      <button
+                        type="button"
+                        class="flex w-full items-center rounded-md
+                              px-3 py-2 text-left text-sm text-stone-700
+                              hover:bg-oak-100"
+                        (click)="startEditingPageTitle(page)"
+                      >
+                        Edit name
+                      </button>
 
-                    <button
-                      type="button"
-                      class="flex w-full items-center rounded-md
-                            px-3 py-2 text-left text-sm text-red-600
-                            hover:bg-red-50
-                            disabled:cursor-not-allowed disabled:opacity-40"
-                      [disabled]="pages().length <= 2"
-                      [title]="pages().length <= 2
-                        ? 'A notebook must have at least two pages.'
-                        : 'Delete page'"
-                      (click)="requestPageDeletion(page)"
-                    >
-                      Delete page
-                    </button>
-                  </div>
-                }
-
+                      <button
+                        type="button"
+                        class="flex w-full items-center rounded-md
+                              px-3 py-2 text-left text-sm text-red-600
+                              hover:bg-red-50
+                              disabled:cursor-not-allowed disabled:opacity-40"
+                        [disabled]="pages().length <= 2"
+                        [title]="pages().length <= 2
+                          ? 'A notebook must have at least two pages.'
+                          : 'Delete page'"
+                        (click)="requestPageDeletion(page)"
+                      >
+                        Delete page
+                      </button>
+                    </div>
+                  }
+                </div>
               }
             </div>
           }

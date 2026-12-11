@@ -385,6 +385,22 @@ export class Notebook {
     }
   }
 
+  @HostListener('document:click', ['$event'])
+    onDocumentClick(event: MouseEvent): void {
+      if (this.openPageMenuId() === null) return;
+
+      const target = event.target;
+
+      if (
+        target instanceof Element &&
+        target.closest('[data-page-menu]')
+      ) {
+        return;
+      }
+
+      this.openPageMenuId.set(null);
+    }
+
   //get text
   async savePageTitle(page: NotebookPageModel): Promise<void> {
     const newTitle = this.editedPageTitle().trim();
