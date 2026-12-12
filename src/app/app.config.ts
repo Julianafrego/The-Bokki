@@ -10,12 +10,10 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(), 
     provideRouter(routes),
+
+    SqliteRepository,
     {
-      provide: NotebookRepository, useFactory: () => new SqliteRepository() 
-    },
-    {
-      provide: SqliteRepository,
-      useFactory: () => new SqliteRepository()
+      provide: NotebookRepository, useExisting: SqliteRepository
     },
     {
       provide: NotebookRepository,
