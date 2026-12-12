@@ -2,9 +2,9 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "the-bokki",
   "version": "0.1.0",
-  "identifier": "com.tauri.dev",
+  "identifier": "com.thebokki.thebokki",
   "build": {
-    "frontendDist": "../dist",
+    "frontendDist": "../dist/the-bokki/browser",
     "devUrl": "http://localhost:4200",
     "beforeDevCommand": "npm start",
     "beforeBuildCommand": "npm run build"
