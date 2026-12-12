@@ -102,7 +102,7 @@ export class SqliteRepository implements NotebookRepository, NotebookContentRepo
 
     private async init(): Promise<Database> {
 
-        const db = await Database.load('sqlite:notebooks.db');
+        const db = await Database.load('sqlite:the-bokki.db');
 
         const [{user_version}] = await db.select<{user_version: number}[]>(
             'PRAGMA user_version');
