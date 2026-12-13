@@ -1,11 +1,11 @@
 <article
-  class="relative flex min-h-200 h-[88vh] w-full min-w-0 flex-col
+  class="relative flex h-[88vh] w-full min-w-0 flex-col overflow-hidden
          bg-[#FFFEFA] px-3 py-5
          shadow-[0_2px_8px_rgba(0,0,0,0.08)]"
 >
 
   <!-- tittle -->
-  <header class="mb-6 border-b border-stone-200 pb-1">
+  <header class="shrink-0 mb-6 border-b border-stone-200 pb-1">
     @if (isEditingTitle()) {
       <input
         type="text"
@@ -35,7 +35,7 @@
   <!-- write/edit area -->
   <div
     #canvas
-    class="page-canvas flex-1 cursor-text"
+    class="page-canvas flex-1 min-h-0  cursor-text"
     (click)="createTextBoxAt($event)"
   >
 

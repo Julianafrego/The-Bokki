@@ -117,7 +117,7 @@
     </section>
 
         @if (isPageListOpen()) {
-      <aside class="z-30 flex min-h-0 shrink-0 flex-col rounded-xl border border-oak-100
+      <aside class="z-30 flex min-h-0 max-h-full shrink-0 flex-col overflow-scroll rounded-xl border border-oak-100
             bg-bege p-3 shadow-[0_2px_10px_rgba(0,0,0,0.10)]"
             [class.absolute]="isCompactScreen()"
             [class.inset-0]="isCompactScreen()"
@@ -125,6 +125,7 @@
             [style.width]="isCompactScreen()
               ? null
               : 'clamp(150px, 18vw, 240px)'"
+            [style.height]="isCompactScreen() ? null : '90vh'"
             aria-label="Page List"
       >
           <!-- Panel header -->
