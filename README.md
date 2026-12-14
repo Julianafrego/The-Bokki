@@ -188,5 +188,5 @@ Os instaladores ficam na pasta `src-tauri/target/release/bundle/`.
 
 <img width="1920" height="1003" alt="image" src="https://github.com/user-attachments/assets/b0870542-95e3-4dc1-afed-5f97e2c94f45" />
 
-### **Tela criar caderno **
+### **Tela criar caderno**
 <img width="1920" height="1003" alt="image" src="https://github.com/user-attachments/assets/c97061f3-9d72-404c-9fd8-5831a0c1e6b7" />
